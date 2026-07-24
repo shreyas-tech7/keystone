@@ -6,6 +6,7 @@ import { Sidebar } from "./sidebar";
 import { Logo } from "@/components/brand/logo";
 import { ConfirmHost } from "@/components/ui/confirm-host";
 import { CommandPalette } from "@/components/command/command-palette";
+import { RealtimeSync } from "@/components/realtime/realtime-sync";
 
 export function AppShell({
   email,
@@ -67,6 +68,7 @@ export function AppShell({
 
       <ConfirmHost />
       <CommandPalette />
+      <RealtimeSync />
     </div>
   );
 }

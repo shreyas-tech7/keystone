@@ -23,6 +23,12 @@ interface GoalsStore {
   update: (id: string, patch: Partial<Goal>) => Promise<void>;
   adjust: (id: string, delta: number) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  /** Realtime upsert for the `goals` table. */
+  applyRealtime: (payload: {
+    eventType: "INSERT" | "UPDATE" | "DELETE";
+    new: Goal | null;
+    old: { id: string } | null;
+  }) => void;
 }
 
 export const useGoalsStore = create<GoalsStore>((set, get) => ({
@@ -84,5 +90,19 @@ export const useGoalsStore = create<GoalsStore>((set, get) => ({
       set({ goals: prev });
       toast.error("Couldn't delete goal", error.message);
     }
+  },
+
+  applyRealtime: ({ eventType, new: newRow, old }) => {
+    set((s) => {
+      if (eventType === "DELETE" && old) {
+        return { goals: s.goals.filter((g) => g.id !== old.id) };
+      }
+      if (!newRow) return s;
+      const idx = s.goals.findIndex((g) => g.id === newRow.id);
+      if (idx === -1) return { goals: [...s.goals, newRow] };
+      const next = s.goals.slice();
+      next[idx] = newRow;
+      return { goals: next };
+    });
   },
 }));

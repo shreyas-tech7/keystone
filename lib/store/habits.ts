@@ -18,6 +18,18 @@ interface HabitsStore {
   renameHabit: (id: string, name: string) => Promise<void>;
   removeHabit: (id: string) => Promise<void>;
   toggle: (habitId: string, dateKey: string) => Promise<void>;
+  /** Realtime upsert for habits table. */
+  applyHabitRealtime: (payload: {
+    eventType: "INSERT" | "UPDATE" | "DELETE";
+    new: Habit | null;
+    old: { id: string } | null;
+  }) => void;
+  /** Realtime upsert for habit_logs table. */
+  applyHabitLogRealtime: (payload: {
+    eventType: "INSERT" | "UPDATE" | "DELETE";
+    new: HabitLog | null;
+    old: { id: string } | null;
+  }) => void;
 }
 
 export const useHabitsStore = create<HabitsStore>((set, get) => ({
@@ -117,6 +129,50 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
       }
       set((s) => ({ logs: [...s.logs, data] }));
     }
+  },
+
+  applyHabitRealtime: ({ eventType, new: newRow, old }) => {
+    set((s) => {
+      if (eventType === "DELETE" && old) {
+        return {
+          habits: s.habits.filter((h) => h.id !== old.id),
+          logs: s.logs.filter((l) => l.habit_id !== old.id),
+        };
+      }
+      if (!newRow) return s;
+      const idx = s.habits.findIndex((h) => h.id === newRow.id);
+      if (idx === -1) return { habits: [...s.habits, newRow] };
+      const next = s.habits.slice();
+      next[idx] = newRow;
+      return { habits: next };
+    });
+  },
+
+  applyHabitLogRealtime: ({ eventType, new: newRow, old }) => {
+    set((s) => {
+      if (eventType === "DELETE" && old) {
+        return { logs: s.logs.filter((l) => l.id !== old.id) };
+      }
+      if (!newRow) return s;
+      // habit_logs has a UNIQUE (habit_id, completed_on) constraint, so an
+      // optimistic client-side toggle could already have a matching row.
+      const dupByKey = s.logs.findIndex(
+        (l) =>
+          l.habit_id === newRow.habit_id &&
+          l.completed_on === newRow.completed_on
+      );
+      if (dupByKey !== -1 && s.logs[dupByKey].id !== newRow.id) {
+        // Replace the optimistic row with the authoritative server id.
+        const next = s.logs.slice();
+        next[dupByKey] = newRow;
+        return { logs: next };
+      }
+      const idx = s.logs.findIndex((l) => l.id === newRow.id);
+      if (idx === -1) return { logs: [...s.logs, newRow] };
+      const next = s.logs.slice();
+      next[idx] = newRow;
+      return { logs: next };
+    });
   },
 }));
 

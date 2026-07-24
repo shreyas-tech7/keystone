@@ -28,6 +28,12 @@ interface TagStore {
   load: (force?: boolean) => Promise<void>;
   create: (name: string) => Promise<Tag | null>;
   remove: (id: string) => Promise<void>;
+  /** Realtime upsert for the `tags` table. */
+  applyRealtime: (payload: {
+    eventType: "INSERT" | "UPDATE" | "DELETE";
+    new: Tag | null;
+    old: { id: string } | null;
+  }) => void;
 }
 
 export const useTagStore = create<TagStore>((set, get) => ({
@@ -73,5 +79,23 @@ export const useTagStore = create<TagStore>((set, get) => ({
       set({ tags: prev });
       toast.error("Couldn't delete tag", error.message);
     }
+  },
+
+  applyRealtime: ({ eventType, new: newRow, old }) => {
+    set((s) => {
+      if (eventType === "DELETE" && old) {
+        return { tags: s.tags.filter((t) => t.id !== old.id) };
+      }
+      if (!newRow) return s;
+      const idx = s.tags.findIndex((t) => t.id === newRow.id);
+      if (idx === -1) {
+        return {
+          tags: [...s.tags, newRow].sort((a, b) => a.name.localeCompare(b.name)),
+        };
+      }
+      const next = s.tags.slice();
+      next[idx] = newRow;
+      return { tags: next };
+    });
   },
 }));

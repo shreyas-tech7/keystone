@@ -20,6 +20,12 @@ interface FocusStore {
   loading: boolean;
   load: (force?: boolean) => Promise<void>;
   log: (input: LogInput) => Promise<void>;
+  /** Realtime upsert for the `focus_sessions` table. */
+  applyRealtime: (payload: {
+    eventType: "INSERT" | "UPDATE" | "DELETE";
+    new: FocusSession | null;
+    old: { id: string } | null;
+  }) => void;
 }
 
 export const useFocusStore = create<FocusStore>((set, get) => ({
@@ -55,5 +61,20 @@ export const useFocusStore = create<FocusStore>((set, get) => ({
       return;
     }
     set((s) => ({ sessions: [data, ...s.sessions] }));
+  },
+
+  applyRealtime: ({ eventType, new: newRow, old }) => {
+    set((s) => {
+      if (eventType === "DELETE" && old) {
+        return { sessions: s.sessions.filter((x) => x.id !== old.id) };
+      }
+      if (!newRow) return s;
+      const rest = s.sessions.filter((x) => x.id !== newRow.id);
+      return {
+        sessions: [newRow, ...rest].sort((a, b) =>
+          b.started_at.localeCompare(a.started_at)
+        ),
+      };
+    });
   },
 }));
