@@ -3,25 +3,97 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: 244 246 242;
+  --surface: 255 255 255;
+  --ink: 27 36 32;
+  --muted: 90 102 96;
+  --evergreen: 31 107 92;
+  --amber: 217 152 43;
+  --sage: 220 228 221;
+  --radius: 12px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.dark {
+  --paper: 18 22 19;
+  --surface: 26 32 28;
+  --ink: 232 237 232;
+  --muted: 157 176 166;
+  --evergreen: 62 158 138;
+  --amber: 233 178 74;
+  --sage: 42 50 45;
+}
+
+@layer base {
+  * {
+    @apply border-sage;
+  }
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    background: rgb(var(--evergreen) / 0.2);
+  }
+  /* Visible keyboard focus on every interactive element */
+  :focus-visible {
+    @apply outline-none ring-2 ring-evergreen ring-offset-2 ring-offset-paper;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  /* markdown preview typography */
+  .prose-note {
+    @apply text-ink leading-relaxed;
+  }
+  .prose-note h1 { @apply text-2xl font-display font-semibold mt-6 mb-3; }
+  .prose-note h2 { @apply text-xl font-display font-semibold mt-5 mb-2; }
+  .prose-note h3 { @apply text-lg font-display font-semibold mt-4 mb-2; }
+  .prose-note p { @apply my-3; }
+  .prose-note ul { @apply list-disc pl-6 my-3 space-y-1; }
+  .prose-note ol { @apply list-decimal pl-6 my-3 space-y-1; }
+  .prose-note a { @apply text-evergreen underline underline-offset-2; }
+  .prose-note code { @apply font-mono text-sm bg-sage/50 rounded px-1.5 py-0.5; }
+  .prose-note pre { @apply font-mono text-sm bg-ink/[0.04] dark:bg-ink/[0.06] rounded-md p-3 my-3 overflow-x-auto; }
+  .prose-note pre code { @apply bg-transparent p-0; }
+  .prose-note blockquote { @apply border-l-2 border-evergreen/40 pl-4 italic text-muted my-3; }
+  .prose-note table { @apply w-full text-sm my-3 border-collapse; }
+  .prose-note th, .prose-note td { @apply border border-sage px-3 py-1.5 text-left; }
+  .prose-note hr { @apply my-5 border-sage; }
+  .prose-note input[type="checkbox"] { @apply mr-2 accent-evergreen; }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* Quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--sage)) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--sage));
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* Respect reduced-motion preferences globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
