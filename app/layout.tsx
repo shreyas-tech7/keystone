@@ -28,6 +28,11 @@ export const metadata: Metadata = {
   description:
     "Keystone — a calm daily workspace for tasks, notes, habits and focus.",
   manifest: "/manifest.webmanifest",
+  applicationName: "Keystone",
+  icons: {
+    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+  },
   appleWebApp: { capable: true, title: "Keystone", statusBarStyle: "default" },
 };
 
