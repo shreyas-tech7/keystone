@@ -39,10 +39,12 @@ interface DraftSubtask {
 export function TaskEditor({
   task,
   subtasks = [],
+  defaultDue = null,
   onClose,
 }: {
   task?: TaskWithTags | null;
   subtasks?: TaskWithTags[];
+  defaultDue?: string | null;
   onClose: () => void;
 }) {
   const isEdit = !!task;
@@ -56,7 +58,7 @@ export function TaskEditor({
   const [description, setDescription] = useState(task?.description ?? "");
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "medium");
   const [status, setStatus] = useState<TaskStatus>(task?.status ?? "todo");
-  const [due, setDue] = useState(toLocalInput(task?.due_date ?? null));
+  const [due, setDue] = useState(toLocalInput(task?.due_date ?? defaultDue));
   const [tags, setTags] = useState<Tag[]>(task?.tags ?? []);
   const [draftSubs, setDraftSubs] = useState<DraftSubtask[]>(
     subtasks.map((s) => ({
