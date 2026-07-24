@@ -8,6 +8,7 @@ import {
   Timer,
   Target,
   BarChart3,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,6 +31,10 @@ export const VIEWS_NAV: NavItem[] = [
   { href: "/focus", label: "Focus", icon: Timer },
   { href: "/goals", label: "Goals", icon: Target },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
+];
+
+export const SECONDARY_NAV: NavItem[] = [
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export const ALL_NAV = [...PRIMARY_NAV, ...VIEWS_NAV];

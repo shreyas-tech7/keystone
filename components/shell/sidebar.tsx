@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
-import { PRIMARY_NAV, VIEWS_NAV, type NavItem } from "./nav-items";
+import {
+  PRIMARY_NAV,
+  VIEWS_NAV,
+  SECONDARY_NAV,
+  type NavItem,
+} from "./nav-items";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 import { cn } from "@/lib/utils";
@@ -55,6 +60,11 @@ export function Sidebar({
         </p>
         <div className="space-y-1">
           {VIEWS_NAV.map((i) => (
+            <NavLink key={i.href} item={i} onNavigate={onNavigate} />
+          ))}
+        </div>
+        <div className="mt-5 space-y-1">
+          {SECONDARY_NAV.map((i) => (
             <NavLink key={i.href} item={i} onNavigate={onNavigate} />
           ))}
         </div>
