@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 /**
  * Server-side Supabase client for Server Components, Route Handlers and
  * Server Actions. Uses the request cookies so RLS runs as the signed-in user.
+ *
+ * Types are documented in lib/database.types.ts — regenerate via `npm run supabase:types`.
  */
 export function createClient() {
   const cookieStore = cookies();

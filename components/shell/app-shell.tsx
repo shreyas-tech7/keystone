@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { Sidebar } from "./sidebar";
 import { Logo } from "@/components/brand/logo";
 import { ConfirmHost } from "@/components/ui/confirm-host";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { CommandPalette } from "@/components/command/command-palette";
 import { RealtimeSync } from "@/components/realtime/realtime-sync";
 
@@ -62,7 +63,7 @@ export function AppShell({
 
       <main className="lg:pl-60">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {children}
+          <ErrorBoundary>{children}</ErrorBoundary>
         </div>
       </main>
 
