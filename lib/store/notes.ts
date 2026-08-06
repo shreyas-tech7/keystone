@@ -1,10 +1,7 @@
-import { create } from "zustand";
-import { createClient } from "@/lib/supabase/client";
+﻿import { create } from "zustand";
+import { getDb } from "@/lib/supabase/get-db";
 import type { Note } from "@/lib/types";
 import { toast } from "@/lib/store/toast";
-
-let _db: ReturnType<typeof createClient> | null = null;
-const db = () => (_db ??= createClient());
 
 interface NotesStore {
   notes: Note[];
@@ -29,7 +26,7 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
   load: async (force) => {
     if ((get().loaded || get().loading) && !force) return;
     set({ loading: true });
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("notes")
       .select("*")
       .order("updated_at", { ascending: false });
@@ -42,7 +39,7 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
   },
 
   add: async () => {
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("notes")
       .insert({ title: "Untitled note", content: "" })
       .select("*")
@@ -63,7 +60,7 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
         .map((n) => (n.id === id ? { ...n, ...patch, updated_at: now } : n))
         .sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     });
-    const { error } = await db().from("notes").update(patch).eq("id", id);
+    const { error } = await getDb().from("notes").update(patch).eq("id", id);
     if (error) {
       set({ notes: prev });
       toast.error("Couldn't save note", error.message);
@@ -73,7 +70,7 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
   remove: async (id) => {
     const prev = get().notes;
     set({ notes: prev.filter((n) => n.id !== id) });
-    const { error } = await db().from("notes").delete().eq("id", id);
+    const { error } = await getDb().from("notes").delete().eq("id", id);
     if (error) {
       set({ notes: prev });
       toast.error("Couldn't delete note", error.message);

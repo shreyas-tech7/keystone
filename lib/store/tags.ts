@@ -1,10 +1,7 @@
-import { create } from "zustand";
-import { createClient } from "@/lib/supabase/client";
+﻿import { create } from "zustand";
+import { getDb } from "@/lib/supabase/get-db";
 import type { Tag } from "@/lib/types";
 import { toast } from "@/lib/store/toast";
-
-let _db: ReturnType<typeof createClient> | null = null;
-const db = () => (_db ??= createClient());
 
 // Palette drawn from the design tokens (see DESIGN.md).
 export const TAG_COLORS = [
@@ -41,7 +38,7 @@ export const useTagStore = create<TagStore>((set, get) => ({
   loaded: false,
   load: async (force) => {
     if (get().loaded && !force) return;
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("tags")
       .select("*")
       .order("name");
@@ -59,7 +56,7 @@ export const useTagStore = create<TagStore>((set, get) => ({
     );
     if (existing) return existing;
 
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("tags")
       .insert({ name: trimmed, color: colorFor(trimmed) })
       .select("*")
@@ -74,7 +71,7 @@ export const useTagStore = create<TagStore>((set, get) => ({
   remove: async (id) => {
     const prev = get().tags;
     set({ tags: prev.filter((t) => t.id !== id) });
-    const { error } = await db().from("tags").delete().eq("id", id);
+    const { error } = await getDb().from("tags").delete().eq("id", id);
     if (error) {
       set({ tags: prev });
       toast.error("Couldn't delete tag", error.message);

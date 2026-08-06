@@ -1,11 +1,8 @@
-import { create } from "zustand";
-import { createClient } from "@/lib/supabase/client";
+﻿import { create } from "zustand";
+import { getDb } from "@/lib/supabase/get-db";
 import type { FocusSession } from "@/lib/types";
 import { toast } from "@/lib/store/toast";
 import { subDays } from "date-fns";
-
-let _db: ReturnType<typeof createClient> | null = null;
-const db = () => (_db ??= createClient());
 
 interface LogInput {
   task_id: string | null;
@@ -37,7 +34,7 @@ export const useFocusStore = create<FocusStore>((set, get) => ({
     if ((get().loaded || get().loading) && !force) return;
     set({ loading: true });
     const since = subDays(new Date(), 90).toISOString();
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("focus_sessions")
       .select("*")
       .gte("started_at", since)
@@ -51,7 +48,7 @@ export const useFocusStore = create<FocusStore>((set, get) => ({
   },
 
   log: async (input) => {
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("focus_sessions")
       .insert(input)
       .select("*")

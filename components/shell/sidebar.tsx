@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Wifi, WifiOff } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import {
   PRIMARY_NAV,
@@ -12,6 +13,7 @@ import {
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 import { cn } from "@/lib/utils";
+import { useConnectionStore } from "@/lib/store/connection";
 
 function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -33,6 +35,30 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
       <Icon size={18} className="shrink-0" />
       {item.label}
     </Link>
+  );
+}
+
+function ConnectionStatus() {
+  const state = useConnectionStore((s) => s.state);
+  const Icon = state === "error" ? WifiOff : Wifi;
+  const color =
+    state === "connected"
+      ? "text-evergreen"
+      : state === "error"
+        ? "text-danger"
+        : "text-muted animate-pulse";
+  const label =
+    state === "connected"
+      ? "Online"
+      : state === "error"
+        ? "Connection error"
+        : "Reconnecting…";
+
+  return (
+    <div className="flex items-center gap-2 pl-3 pr-3 pb-2">
+      <Icon size={14} className={color} />
+      <span className="text-xs text-muted">{label}</span>
+    </div>
   );
 }
 
@@ -71,6 +97,7 @@ export function Sidebar({
       </nav>
 
       <div className="mt-2 space-y-1 border-t border-sage pt-3">
+        <ConnectionStatus />
         <div className="flex items-center justify-between pl-3">
           <span className="text-xs text-muted">Theme</span>
           <ThemeToggle />

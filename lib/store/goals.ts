@@ -1,10 +1,7 @@
-import { create } from "zustand";
-import { createClient } from "@/lib/supabase/client";
+﻿import { create } from "zustand";
+import { getDb } from "@/lib/supabase/get-db";
 import type { Goal } from "@/lib/types";
 import { toast } from "@/lib/store/toast";
-
-let _db: ReturnType<typeof createClient> | null = null;
-const db = () => (_db ??= createClient());
 
 export interface GoalInput {
   title: string;
@@ -39,7 +36,7 @@ export const useGoalsStore = create<GoalsStore>((set, get) => ({
   load: async (force) => {
     if ((get().loaded || get().loading) && !force) return;
     set({ loading: true });
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("goals")
       .select("*")
       .order("created_at", { ascending: true });
@@ -52,7 +49,7 @@ export const useGoalsStore = create<GoalsStore>((set, get) => ({
   },
 
   add: async (input) => {
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("goals")
       .insert(input)
       .select("*")
@@ -68,7 +65,7 @@ export const useGoalsStore = create<GoalsStore>((set, get) => ({
   update: async (id, patch) => {
     const prev = get().goals;
     set({ goals: prev.map((g) => (g.id === id ? { ...g, ...patch } : g)) });
-    const { error } = await db().from("goals").update(patch).eq("id", id);
+    const { error } = await getDb().from("goals").update(patch).eq("id", id);
     if (error) {
       set({ goals: prev });
       toast.error("Couldn't save goal", error.message);
@@ -85,7 +82,7 @@ export const useGoalsStore = create<GoalsStore>((set, get) => ({
   remove: async (id) => {
     const prev = get().goals;
     set({ goals: prev.filter((g) => g.id !== id) });
-    const { error } = await db().from("goals").delete().eq("id", id);
+    const { error } = await getDb().from("goals").delete().eq("id", id);
     if (error) {
       set({ goals: prev });
       toast.error("Couldn't delete goal", error.message);

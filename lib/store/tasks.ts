@@ -1,10 +1,7 @@
-import { create } from "zustand";
-import { createClient } from "@/lib/supabase/client";
+﻿import { create } from "zustand";
+import { getDb } from "@/lib/supabase/get-db";
 import type { Priority, Tag, Task, TaskStatus, TaskWithTags } from "@/lib/types";
 import { toast } from "@/lib/store/toast";
-
-let _db: ReturnType<typeof createClient> | null = null;
-const db = () => (_db ??= createClient());
 
 const SELECT = "*, task_tags(tags(*))";
 
@@ -57,7 +54,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
   load: async (force) => {
     if ((get().loaded || get().loading) && !force) return;
     set({ loading: true, error: null });
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("tasks")
       .select(SELECT)
       .order("created_at", { ascending: true });
@@ -74,7 +71,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
   },
 
   add: async (input) => {
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("tasks")
       .insert({
         title: input.title.trim(),
@@ -101,7 +98,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     set({
       tasks: prev.map((t) => (t.id === id ? { ...t, ...patch } : t)),
     });
-    const { error } = await db().from("tasks").update(patch).eq("id", id);
+    const { error } = await getDb().from("tasks").update(patch).eq("id", id);
     if (error) {
       set({ tasks: prev });
       toast.error("Couldn't save changes", error.message);
@@ -114,7 +111,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     set({
       tasks: prev.filter((t) => t.id !== id && t.parent_task_id !== id),
     });
-    const { error } = await db().from("tasks").delete().eq("id", id);
+    const { error } = await getDb().from("tasks").delete().eq("id", id);
     if (error) {
       set({ tasks: prev });
       toast.error("Couldn't delete task", error.message);
@@ -141,7 +138,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
           : t
       ),
     });
-    const { error } = await db()
+    const { error } = await getDb()
       .from("task_tags")
       .insert({ task_id: taskId, tag_id: tag.id });
     if (error) {
@@ -159,7 +156,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
           : t
       ),
     });
-    const { error } = await db()
+    const { error } = await getDb()
       .from("task_tags")
       .delete()
       .eq("task_id", taskId)

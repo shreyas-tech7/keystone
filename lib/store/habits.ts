@@ -1,12 +1,9 @@
-import { create } from "zustand";
-import { createClient } from "@/lib/supabase/client";
+﻿import { create } from "zustand";
+import { getDb } from "@/lib/supabase/get-db";
 import type { Habit, HabitLog } from "@/lib/types";
 import { toast } from "@/lib/store/toast";
 import { todayKey } from "@/lib/utils";
 import { subDays, format } from "date-fns";
-
-let _db: ReturnType<typeof createClient> | null = null;
-const db = () => (_db ??= createClient());
 
 interface HabitsStore {
   habits: Habit[];
@@ -43,8 +40,8 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
     set({ loading: true });
     const since = format(subDays(new Date(), 371), "yyyy-MM-dd");
     const [habitsRes, logsRes] = await Promise.all([
-      db().from("habits").select("*").order("created_at", { ascending: true }),
-      db().from("habit_logs").select("*").gte("completed_on", since),
+      getDb().from("habits").select("*").order("created_at", { ascending: true }),
+      getDb().from("habit_logs").select("*").gte("completed_on", since),
     ]);
     if (habitsRes.error || logsRes.error) {
       set({ loading: false });
@@ -65,7 +62,7 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
   addHabit: async (name, frequency = "daily") => {
     const trimmed = name.trim();
     if (!trimmed) return null;
-    const { data, error } = await db()
+    const { data, error } = await getDb()
       .from("habits")
       .insert({ name: trimmed, target_frequency: frequency })
       .select("*")
@@ -81,7 +78,7 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
   renameHabit: async (id, name) => {
     const prev = get().habits;
     set({ habits: prev.map((h) => (h.id === id ? { ...h, name } : h)) });
-    const { error } = await db().from("habits").update({ name }).eq("id", id);
+    const { error } = await getDb().from("habits").update({ name }).eq("id", id);
     if (error) {
       set({ habits: prev });
       toast.error("Couldn't rename habit", error.message);
@@ -95,7 +92,7 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
       habits: prevH.filter((h) => h.id !== id),
       logs: prevL.filter((l) => l.habit_id !== id),
     });
-    const { error } = await db().from("habits").delete().eq("id", id);
+    const { error } = await getDb().from("habits").delete().eq("id", id);
     if (error) {
       set({ habits: prevH, logs: prevL });
       toast.error("Couldn't delete habit", error.message);
@@ -109,7 +106,7 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
     if (existing) {
       const prev = get().logs;
       set({ logs: prev.filter((l) => l.id !== existing.id) });
-      const { error } = await db()
+      const { error } = await getDb()
         .from("habit_logs")
         .delete()
         .eq("id", existing.id);
@@ -118,7 +115,7 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
         toast.error("Couldn't update habit", error.message);
       }
     } else {
-      const { data, error } = await db()
+      const { data, error } = await getDb()
         .from("habit_logs")
         .insert({ habit_id: habitId, completed_on: dateKey })
         .select("*")

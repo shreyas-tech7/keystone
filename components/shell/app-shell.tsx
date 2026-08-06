@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Wifi, WifiOff } from "lucide-react";
 import { Sidebar } from "./sidebar";
 import { Logo } from "@/components/brand/logo";
 import { ConfirmHost } from "@/components/ui/confirm-host";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { CommandPalette } from "@/components/command/command-palette";
 import { RealtimeSync } from "@/components/realtime/realtime-sync";
+import { useConnectionStore } from "@/lib/store/connection";
 
 export function AppShell({
   email,
@@ -17,6 +18,11 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const connectionState = useConnectionStore((s) => s.state);
+
+  const isOnline = connectionState === "connected";
+  const isConnecting = connectionState === "connecting" || connectionState === "disconnected";
+  const isError = connectionState === "error";
 
   return (
     <div className="min-h-screen bg-paper">
@@ -28,6 +34,15 @@ export function AppShell({
       {/* Mobile top bar */}
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-sage bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
         <Logo size={26} />
+        {isError && (
+          <WifiOff size={16} className="text-danger" aria-label="Connection error" />
+        )}
+        {isConnecting && (
+          <Wifi size={16} className="animate-pulse text-muted" aria-label="Reconnecting" />
+        )}
+        {isOnline && (
+          <Wifi size={16} className="text-evergreen" aria-label="Online" />
+        )}
         <button
           aria-label="Open menu"
           onClick={() => setOpen(true)}
