@@ -39,3 +39,12 @@ jobs:
         with:
           name: coverage
           path: coverage/
+
+      - name: Install Playwright browsers
+        run: npx playwright install-deps --with-deps
+
+      - name: Run e2e tests
+        run: npm run test:e2e
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://test.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-key
