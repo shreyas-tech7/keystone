@@ -37,3 +37,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Secrets and tool settings
+.env
+.env.*
+!.env.example
+*.key
+settings.local.json
+credentials.json
+
+# Other build output
+dist/
+.venv/
+__pycache__/
+*.log
+/playwright-report/
+/test-results/
