@@ -22,6 +22,7 @@ A personal daily workspace: tasks, board, calendar, notes, habits, goals, focus 
 
 - Parked. Supabase project PAUSED. Netlify site last deployed by hand 2026-07-24.
 - Lint, typecheck, build and unit tests pass. E2E needs Playwright browsers.
+- Known issue: e2e in CI reports "4 failed, 2 passed" (strict-mode "Sign in" locator matches more than one element, and a signed-in test times out). It was already failing on the first CI run (`0bf4616`). The step is `continue-on-error`.
 - The default branch is `master`. Keep it.
 
 ## Next work

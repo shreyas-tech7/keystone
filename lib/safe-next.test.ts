@@ -37,4 +37,19 @@ describe("safeNext", () => {
   it("keeps encoded slashes as a same-site path", () => {
     expect(safeNext("/%2F/evil.com")).toBe("/%2F/evil.com");
   });
+
+  it("rejects dot steps that resolve to //host", () => {
+    expect(safeNext("/..//evil.com")).toBe("/dashboard");
+    expect(safeNext("/.//evil.com")).toBe("/dashboard");
+    expect(safeNext("/%2e%2e//evil.com")).toBe("/dashboard");
+    expect(safeNext("/%2E%2E//evil.com")).toBe("/dashboard");
+    expect(safeNext("/./%2F/evil.com")).toBe("/dashboard");
+    expect(safeNext("/tasks/../..//evil.com")).toBe("/dashboard");
+  });
+
+  it("keeps paths that only contain dots inside a step", () => {
+    expect(safeNext("/notes/v1.2")).toBe("/notes/v1.2");
+    expect(safeNext("/notes/..abc")).toBe("/notes/..abc");
+  });
 });
+

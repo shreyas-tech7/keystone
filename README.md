@@ -51,3 +51,4 @@ Names only. See `.env.example`.
 - The SQL schema and RLS policies are not in this repo. The stores read every row they can see, so data safety depends on RLS in the paused project.
 - Next.js 14 has advisories that only an upgrade to 16 fixes.
 - The e2e "authenticated users" test clicks a button but asserts nothing.
+- E2E in CI reports "4 failed, 2 passed". The "Sign in" locator matches more than one element in strict mode, and a signed-in test times out. This already happened on the first CI run (`0bf4616`). The e2e step is `continue-on-error`, so it does not block CI.
