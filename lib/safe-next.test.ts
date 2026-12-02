@@ -19,4 +19,22 @@ describe("safeNext", () => {
     expect(safeNext("https://evil.com")).toBe("/dashboard");
     expect(safeNext(".evil.com")).toBe("/dashboard");
   });
+
+  it("rejects control characters and backslashes", () => {
+    expect(safeNext("/\t/evil.com")).toBe("/dashboard");
+    expect(safeNext("/\r/evil.com")).toBe("/dashboard");
+    expect(safeNext("/\n/evil.com")).toBe("/dashboard");
+    expect(safeNext("/\u0000/evil.com")).toBe("/dashboard");
+    expect(safeNext("\\evil.com")).toBe("/dashboard");
+  });
+
+  it("rejects the encoded tab payload after decoding", () => {
+    const next = new URLSearchParams("next=%2F%09%2Fevil.com").get("next");
+    expect(next).toBe("/\t/evil.com");
+    expect(safeNext(next)).toBe("/dashboard");
+  });
+
+  it("keeps encoded slashes as a same-site path", () => {
+    expect(safeNext("/%2F/evil.com")).toBe("/%2F/evil.com");
+  });
 });

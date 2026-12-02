@@ -1,11 +1,18 @@
-/**
- * Return a same-site path to send the user to after sign in.
- *
- * The callback builds `${origin}${next}`. A value such as "@evil.com" turns
- * that into "https://app@evil.com", which browsers open as evil.com. So only
- * plain paths pass: they must start with one "/" and not "//" or "/\".
- */
+const PLACEHOLDER_ORIGIN = "http://same-site.invalid";
+
+// Returns a same-site path for a redirect, or the fallback.
+// Control characters and backslashes are rejected first because the URL
+// parser strips tab, CR and LF and reads "\" as "/", so "/\t/evil.com"
+// would otherwise become "//evil.com".
 export function safeNext(value: string | null | undefined, fallback = "/dashboard"): string {
-  if (!value || !value.startsWith("/") || /^\/[\/\\]/.test(value)) return fallback;
-  return value;
+  if (!value || !value.startsWith("/")) return fallback;
+  if (/[\u0000-\u001f\u007f\\]/.test(value)) return fallback;
+  let parsed: URL;
+  try {
+    parsed = new URL(value, PLACEHOLDER_ORIGIN);
+  } catch {
+    return fallback;
+  }
+  if (parsed.origin !== PLACEHOLDER_ORIGIN) return fallback;
+  return `${parsed.pathname}${parsed.search}${parsed.hash}`;
 }
