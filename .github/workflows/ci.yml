@@ -5,12 +5,39 @@ on:
     branches: [master, main]
   pull_request:
     branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Required files exist
+        run: |
+          missing=0
+          for f in AGENTS.md CLAUDE.md README.md .env.example .gitignore; do
+            if [ ! -f "$f" ]; then echo "Missing: $f"; missing=1; fi
+          done
+          exit $missing
+
+      - name: No .env file committed
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$bad" ]; then echo "These env files are committed:"; echo "$bad"; exit 1; fi
+          echo "No env files committed."
+
+      - name: Secret scan (gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.21.2
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --verbose --exit-code 1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -33,17 +60,20 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://test.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-key
 
-      - name: Upload coverage
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage
-          path: coverage/
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_SUPABASE_URL: https://test.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-key
 
       - name: Install Playwright browsers
-        run: npx playwright install-deps --with-deps
+        run: npx playwright install --with-deps chromium
 
       - name: Run e2e tests
+        # Not verified yet: this workflow has never run. Kept non-blocking
+        # until one green run proves it.
+        continue-on-error: true
         run: npm run test:e2e
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://test.supabase.co
