@@ -28,7 +28,7 @@ jobs:
 
       - name: No .env file committed
         run: |
-          bad=$(git ls-files | grep -E '(^|/)\\.env($|\\.)' | grep -vE '(^|/)\\.env\\.example$' || true)
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' || true)
           if [ -n "$bad" ]; then echo "These env files are committed:"; echo "$bad"; exit 1; fi
           echo "No env files committed."
 
