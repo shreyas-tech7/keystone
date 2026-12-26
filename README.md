@@ -6,7 +6,7 @@ It is a Next.js 14 app with Supabase for sign in, data and realtime sync. It can
 ## Status (2026-12-26)
 
 Parked. The Supabase project is paused, so sign in and data do not work until it is restored. This matches `PROJECT_CONTEXT.md`; the Supabase dashboard was not checked in this pass.
-A Netlify site named keystone-daily was last deployed by hand on 2026-07-24. It is not linked to this repo.
+A Netlify site named keystone-daily was last deployed by hand on 2026-07-24 (per `PROJECT_CONTEXT.md`; Netlify was not checked in this pass). To deploy from git, follow [Deploy](#deploy).
 CI (`.github/workflows/ci.yml`) has 4 completed runs, all with conclusion `success` (from the GitHub API `GET /repos/shreyas-tech7/keystone/actions/runs` on 2026-12-26): 3 `pull_request` runs on 2026-12-02 and 1 `push` run on `master` on 2026-12-05 (commit `d7903f6`).
 
 ## Quick Start
