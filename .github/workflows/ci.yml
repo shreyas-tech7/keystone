@@ -71,8 +71,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run e2e tests
-        # Not verified yet: this workflow has never run. Kept non-blocking
-        # until one green run proves it.
+        # Non-blocking: e2e has known failures (see PROJECT_CONTEXT.md).
         continue-on-error: true
         run: npm run test:e2e
         env:

@@ -2,6 +2,8 @@
 
 ## Start locally
 
+Prerequisites: Node.js 20 or later (CI uses Node 20 in `.github/workflows/ci.yml`) and npm.
+
 1. `npm ci`
 2. `cp .env.example .env.local` and fill in the two Supabase values.
 3. `npm run dev`, then open http://localhost:3000
